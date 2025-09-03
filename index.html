@@ -1,0 +1,184 @@
+<kbkCalculator.html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>حاسبة السعرات الحرارية</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #ffffff;
+            color: #006647;
+            text-align: center;
+            padding: 30px 15px;
+        }
+        .calculator {
+            max-width: 400px;
+            margin: auto;
+            background: #fff;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+            border-top: 6px solid #8C82FA;
+        }
+        <img.png {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 10px;
+        }
+        h1 {
+            font-size: 20px;
+            margin-bottom: 5px;
+            color: #8C82FA;
+        }
+        p {
+            color: #006647;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+        button {
+            background-color: #8C82FA;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            width: 100%;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            background-color: #6e66d1;
+        }
+        .reset-btn {
+            background-color: #ccc;
+            color: #333;
+        }
+        .reset-btn:hover {
+            background-color: #aaa;
+        }
+        .result {
+            margin-top: 20px;
+            font-size: 16px;
+            background: #f7f7f7;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #eee;
+            text-align: right;
+        }
+        .result p {
+            margin: 8px 0;
+        }
+        .maintain {color: #333;}
+        .loss {color: #006647;}
+        .gain {color: #6e66d1;}
+        .advice {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #555;
+            background: #eef0ff;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        @media (max-width: 500px) {
+            .calculator {max-width: 90%;}
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <img src="kbk1.png" alt="Icon" class="icon"width=80>
+        <h1>احسبي احتياجك من السعرات</h1>
+        <p> تأكدي أنك تحطين معلومات صحيحة حتى تظهر لك نتائج دقيقة</p>
+
+        <select id="gender">
+            <option value="" disabled selected>بنت ولا ولد؟</option>
+            <option value="male">ذكر</option>
+            <option value="female">أنثى</option>
+        </select>
+        <input type="number" id="age" placeholder="كم عمرك؟ (بالسنوات)">
+        <input type="number" id="weight" placeholder="أيش وزنك الحالي (كجم)">
+        <input type="number" id="height" placeholder="كم طولك؟ (سم)">
+        <select id="activity">
+            <option value="" disabled selected>مستوى النشاط</option>
+            <option value="1.2">خامل (ما فيه نشاط أو قليل جداً)</option>
+            <option value="1.375">نشاط خفيف (1–3 أيام رياضة/أسبوع)</option>
+            <option value="1.55">نشاط متوسط (3–5 أيام رياضة/أسبوع)</option>
+            <option value="1.725">نشاط عالي (6–7 أيام رياضة/أسبوع)</option>
+            <option value="1.9">نشاط عالي مرة (تمارين يومية + عمل بدني)</option>
+        </select>
+        <button onclick="calculateCalories()">يلا نشوف النتيجة</button>
+        <button class="reset-btn" onclick="resetForm()">نبدأ من جديد؟</button>
+
+        <div class="result" id="result" style="display:none;">
+            <p class="maintain"> <strong>للمحافظة على الوزن الحالي:</strong> <span id="maintain"></span> سعرة</p>
+            <p class="loss"> <strong>لنزول الوزن:</strong> <span id="loss"></span> سعرة</p>
+            <p class="gain"> <strong>لزيادة الوزن:</strong> <span id="gain"></span> سعرة</p>
+            <div class="advice" id="advice"></div>
+        </div>
+    </div>
+
+    <script>
+        function calculateCalories() {
+            const gender = document.getElementById('gender').value;
+            const age = parseFloat(document.getElementById('age').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const activity = parseFloat(document.getElementById('activity').value);
+
+            if (!gender || isNaN(age) || isNaN(weight) || isNaN(height) || isNaN(activity)) {
+                alert('ضروري تعبئة كل البيانات');
+                return;
+            }
+
+            let bmr;
+            if (gender === 'male') {
+                bmr = 10 * weight + 6.25 * height - 5 * age + 5;
+            } else {
+                bmr = 10 * weight + 6.25 * height - 5 * age - 161;
+            }
+
+            const maintenance = Math.round(bmr * activity);
+            const loss = Math.max(1200, maintenance - 500);
+            const gain = maintenance + 500;
+
+            document.getElementById('maintain').textContent = maintenance;
+            document.getElementById('loss').textContent = loss;
+            document.getElementById('gain').textContent = gain;
+
+         // تحديد هدف المستخدم: "loss" لنزول الوزن، "gain" لزيادة الوزن، "maintain" للمحافظة
+let goal = "loss"; // مثال، يمكن تغييره حسب اختيار المستخدم
+
+let adviceText = "";
+
+if (goal === "loss") {
+    adviceText = "لنزول الوزن مارسي الرياضة بانتظام (كارديو ومقاومة).";
+} else if (goal === "gain") {
+    adviceText = "لزيادة الوزن مارسي تمارين المقاومة وارفعي احتياجك من البروتين.";
+} else {
+    adviceText = "للمحافظة: حافظي على توازن سعراتك ونوعي بالماكروز لنمط حياة صحي.";}
+
+
+            document.getElementById('advice').textContent = adviceText;
+            document.getElementById('result').style.display = 'block';
+        }
+
+        function resetForm() {
+            document.getElementById('gender').selectedIndex = 0;
+            document.getElementById('age').value = '';
+            document.getElementById('weight').value = '';
+            document.getElementById('height').value = '';
+            document.getElementById('activity').selectedIndex = 0;
+            document.getElementById('result').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
+        <img src="kbk.png" alt="Icon" class="icon"width=170>
